@@ -159,7 +159,7 @@ export default async function AboutPage() {
       <section id="contact" className="space-y-4 p-8 rounded-2xl border border-border bg-surface shadow-xs scroll-mt-24">
         <h2 className="text-2xl font-bold text-foreground">聯絡我 · 預約談話</h2>
         <p className="text-sm text-muted-foreground leading-relaxed">
-          目前開放技術顧問諮詢、大型專案架構重構規劃、或是單純的交流分享。歡迎透過下列管道與我取得聯繫：
+          目前開放 InPoint 尾牙／活動報到單場租用、診所／中小企業預約與行政系統半客製，以及 AI 自動化工作流顧問諮詢，歡迎透過 LINE 或 Email 與我聯繫：
         </p>
         <div className="flex flex-wrap gap-3 pt-2">
           {socialLinks.map((link, idx) => {
