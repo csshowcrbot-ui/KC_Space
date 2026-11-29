@@ -1812,9 +1812,9 @@ export function AdminDashboard() {
             <div className="p-4 rounded-xl bg-muted/30 border border-border space-y-3">
               <div className="flex items-center justify-between">
                 <div>
-                  <div className="text-xs font-bold text-foreground">🔗 聯絡與社群連結 (顯示於「關於我」)</div>
+                  <div className="text-xs font-bold text-foreground">🔗 聯絡與社群連結 (顯示於「關於我」與全站頁尾)</div>
                   <p className="text-[11px] text-muted-foreground mt-0.5">
-                    可自由增修寄信聯絡、LINE、Threads、GitHub、作品連結等項目。
+                    可自由增修寄信聯絡、LINE、Threads、GitHub、作品連結等項目，儲存後將同步更新「關於我」與網站頁尾。
                   </p>
                 </div>
                 <button

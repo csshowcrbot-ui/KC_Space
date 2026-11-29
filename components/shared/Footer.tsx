@@ -1,8 +1,16 @@
 import Link from "next/link";
-import { Rss } from "lucide-react";
-import { Github, Twitter, Linkedin } from "./Icons";
+import { dataService } from "@/db";
+import { SocialIcon } from "./Icons";
+import type { SocialLinkItem } from "@/db/schema";
 
-export function Footer() {
+export async function Footer() {
+  let socialLinks: SocialLinkItem[] = [];
+  try {
+    socialLinks = await dataService.getSocialLinks();
+  } catch {
+    socialLinks = [];
+  }
+
   return (
     <footer className="w-full border-t border-border mt-auto py-12 bg-background transition-colors">
       <div className="max-w-5xl mx-auto px-4 sm:px-6 flex flex-col md:flex-row items-center justify-between gap-6">
@@ -19,36 +27,27 @@ export function Footer() {
           </div>
         </div>
 
-        {/* 社群與訂閱連結 */}
-        <div className="flex items-center gap-4 text-muted-foreground">
-          <a
-            href="https://github.com"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hover:text-foreground transition-colors p-1.5"
-            aria-label="GitHub 檔案"
-          >
-            <Github className="w-4 h-4" />
-          </a>
-          <a
-            href="https://x.com"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hover:text-foreground transition-colors p-1.5"
-            aria-label="Twitter / X"
-          >
-            <Twitter className="w-4 h-4" />
-          </a>
-          <a
-            href="https://linkedin.com"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hover:text-foreground transition-colors p-1.5"
-            aria-label="LinkedIn"
-          >
-            <Linkedin className="w-4 h-4" />
-          </a>
-        </div>
+        {/* 社群與聯絡連結（由後台資料庫動態維護） */}
+        {socialLinks.length > 0 && (
+          <div className="flex flex-wrap items-center justify-center gap-3 text-muted-foreground">
+            {socialLinks.map((link) => {
+              const isExternal = !link.url.startsWith("mailto:");
+              return (
+                <a
+                  key={link.id}
+                  href={link.url || "#"}
+                  target={isExternal ? "_blank" : undefined}
+                  rel={isExternal ? "noopener noreferrer" : undefined}
+                  className="hover:text-foreground transition-colors p-1.5"
+                  aria-label={link.label}
+                  title={link.label}
+                >
+                  <SocialIcon type={link.icon} className="w-4 h-4" />
+                </a>
+              );
+            })}
+          </div>
+        )}
       </div>
     </footer>
   );
