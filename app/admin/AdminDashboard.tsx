@@ -1433,6 +1433,133 @@ export function AdminDashboard() {
               </div>
             </div>
 
+            {/* 首頁主視覺行動按鈕維護 */}
+            <div className="p-4 rounded-xl bg-muted/30 border border-border space-y-3">
+              <div className="flex items-center justify-between">
+                <div>
+                  <div className="text-xs font-bold text-foreground">🎯 首頁主視覺按鈕 (Hero CTA Buttons)</div>
+                  <p className="text-[11px] text-muted-foreground mt-0.5">
+                    可自訂首頁主按鈕文字與連結，例如「預約 15 分鐘免費需求評估」(LINE 官方帳號)、「瀏覽線上可體驗作品」(作品網址)。
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setProfile({
+                      ...profile,
+                      heroButtons: [
+                        ...(profile.heroButtons || []),
+                        {
+                          id: `hero-btn-${Date.now().toString(36)}`,
+                          label: "新按鈕",
+                          url: "https://",
+                          variant: "secondary",
+                        },
+                      ],
+                    })
+                  }
+                  className="text-xs text-accent font-semibold hover:underline flex-shrink-0"
+                >
+                  + 新增按鈕
+                </button>
+              </div>
+
+              {(profile.heroButtons || []).length === 0 ? (
+                <p className="text-xs text-muted-foreground text-center py-3">
+                  目前未設定任何首頁按鈕，點擊右上角「+ 新增按鈕」即可建立。
+                </p>
+              ) : (
+                <div className="space-y-2.5">
+                  {(profile.heroButtons || []).map((btn, idx) => (
+                    <div
+                      key={btn.id || idx}
+                      className="grid grid-cols-1 sm:grid-cols-[110px_1fr_1fr_auto] gap-2 items-center p-2.5 rounded-xl bg-background border border-border"
+                    >
+                      <select
+                        value={btn.variant}
+                        onChange={(e) => {
+                          const next = [...(profile.heroButtons || [])];
+                          next[idx] = {
+                            ...next[idx],
+                            variant: e.target.value as "primary" | "secondary",
+                          };
+                          setProfile({ ...profile, heroButtons: next });
+                        }}
+                        className="px-2.5 py-1.5 rounded-lg border border-border bg-surface text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-accent"
+                      >
+                        <option value="primary">主按鈕 (強調)</option>
+                        <option value="secondary">次按鈕 (外框)</option>
+                      </select>
+
+                      <input
+                        type="text"
+                        placeholder="按鈕文字 (如: 預約 15 分鐘免費需求評估)"
+                        value={btn.label}
+                        onChange={(e) => {
+                          const next = [...(profile.heroButtons || [])];
+                          next[idx] = { ...next[idx], label: e.target.value };
+                          setProfile({ ...profile, heroButtons: next });
+                        }}
+                        className="px-2.5 py-1.5 rounded-lg border border-border bg-surface text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-accent"
+                      />
+
+                      <input
+                        type="text"
+                        placeholder="連結 (/projects 或 https://line.me/...)"
+                        value={btn.url}
+                        onChange={(e) => {
+                          const next = [...(profile.heroButtons || [])];
+                          next[idx] = { ...next[idx], url: e.target.value };
+                          setProfile({ ...profile, heroButtons: next });
+                        }}
+                        className="px-2.5 py-1.5 rounded-lg border border-border bg-surface text-xs font-mono text-foreground focus:outline-none focus:ring-1 focus:ring-accent"
+                      />
+
+                      <div className="flex items-center justify-end gap-1">
+                        <button
+                          type="button"
+                          disabled={idx === 0}
+                          onClick={() => {
+                            const next = [...(profile.heroButtons || [])];
+                            [next[idx - 1], next[idx]] = [next[idx], next[idx - 1]];
+                            setProfile({ ...profile, heroButtons: next });
+                          }}
+                          className="px-1.5 py-1 text-[11px] rounded border border-border text-muted-foreground hover:text-foreground disabled:opacity-30"
+                          title="上移"
+                        >
+                          ↑
+                        </button>
+                        <button
+                          type="button"
+                          disabled={idx === (profile.heroButtons || []).length - 1}
+                          onClick={() => {
+                            const next = [...(profile.heroButtons || [])];
+                            [next[idx + 1], next[idx]] = [next[idx], next[idx + 1]];
+                            setProfile({ ...profile, heroButtons: next });
+                          }}
+                          className="px-1.5 py-1 text-[11px] rounded border border-border text-muted-foreground hover:text-foreground disabled:opacity-30"
+                          title="下移"
+                        >
+                          ↓
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const next = (profile.heroButtons || []).filter((_, i) => i !== idx);
+                            setProfile({ ...profile, heroButtons: next });
+                          }}
+                          className="p-1.5 text-muted-foreground hover:text-rose-500 transition-colors"
+                          title="刪除此按鈕"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
             {/* 聯絡與社群連結維護 */}
             <div className="p-4 rounded-xl bg-muted/30 border border-border space-y-3">
               <div className="flex items-center justify-between">

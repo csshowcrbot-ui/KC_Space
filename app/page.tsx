@@ -9,14 +9,17 @@ export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
   // 全面從資料庫中存取內容
-  const articles = await dataService.getArticles();
-  const projects = await dataService.getProjects();
-  const profile = await dataService.getProfile();
+  const [articles, projects, profile, heroButtons] = await Promise.all([
+    dataService.getArticles(),
+    dataService.getProjects(),
+    dataService.getProfile(),
+    dataService.getHeroButtons(),
+  ]);
 
   return (
     <div className="space-y-6 sm:space-y-10">
       {/* 1. 首頁 Hero 區塊 */}
-      <HeroSection profile={profile} />
+      <HeroSection profile={profile} heroButtons={heroButtons} />
 
       {/* 2. 現況速覽 (Now Status) */}
       <NowStatus statusText={profile.nowStatus} updateSeason={profile.nowUpdateSeason} />

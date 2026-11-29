@@ -198,6 +198,13 @@ export type SocialLinkItem = {
   icon: SocialLinkIconType;
 };
 
+export type HeroButtonItem = {
+  id: string;
+  label: string;
+  url: string;
+  variant: "primary" | "secondary";
+};
+
 export type SiteProfileItem = {
   id: string;
   name: string;
@@ -210,6 +217,7 @@ export type SiteProfileItem = {
   nowUpdateSeason: string;
   updatedAt: string;
   socialLinks?: SocialLinkItem[];
+  heroButtons?: HeroButtonItem[];
 };
 
 export type AiToolItem = {

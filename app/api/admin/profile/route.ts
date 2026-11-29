@@ -6,14 +6,16 @@ export const dynamic = "force-dynamic";
 
 export async function GET() {
   try {
-    const [profile, socialLinks] = await Promise.all([
+    const [profile, socialLinks, heroButtons] = await Promise.all([
       dataService.getProfile(),
       dataService.getSocialLinks(),
+      dataService.getHeroButtons(),
     ]);
     return NextResponse.json({
       data: {
         ...profile,
         socialLinks,
+        heroButtons,
       },
     });
   } catch (error: any) {
@@ -31,17 +33,21 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "未授權的操作" }, { status: 401 });
     }
     const body = await request.json();
-    const { socialLinks, ...profileFields } = body;
+    const { socialLinks, heroButtons, ...profileFields } = body;
 
     const updatedProfile = await dataService.updateProfile(profileFields);
     const savedLinks = Array.isArray(socialLinks)
       ? await dataService.saveSocialLinks(socialLinks)
       : await dataService.getSocialLinks();
+    const savedHeroButtons = Array.isArray(heroButtons)
+      ? await dataService.saveHeroButtons(heroButtons)
+      : await dataService.getHeroButtons();
 
     return NextResponse.json({
       data: {
         ...updatedProfile,
         socialLinks: savedLinks,
+        heroButtons: savedHeroButtons,
       },
     });
   } catch (error: any) {

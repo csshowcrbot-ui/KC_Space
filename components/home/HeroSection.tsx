@@ -1,12 +1,13 @@
 import Link from "next/link";
-import { ArrowRight, Compass } from "lucide-react";
-import type { SiteProfileItem } from "@/db/schema";
+import { ArrowRight, ExternalLink, Compass } from "lucide-react";
+import type { SiteProfileItem, HeroButtonItem } from "@/db/schema";
 
 interface HeroSectionProps {
   profile?: SiteProfileItem | null;
+  heroButtons?: HeroButtonItem[];
 }
 
-export function HeroSection({ profile }: HeroSectionProps) {
+export function HeroSection({ profile, heroButtons = [] }: HeroSectionProps) {
   const name = profile?.name?.trim();
   const title = profile?.title?.trim();
   const bio = profile?.bio?.trim();
@@ -28,7 +29,7 @@ export function HeroSection({ profile }: HeroSectionProps) {
         </h1>
 
         {bio ? (
-          <p className="text-base sm:text-lg text-muted-foreground max-w-xl leading-relaxed">
+          <p className="text-base sm:text-lg text-muted-foreground max-w-xl leading-relaxed whitespace-pre-line">
             {bio}
           </p>
         ) : (
@@ -37,23 +38,61 @@ export function HeroSection({ profile }: HeroSectionProps) {
           </p>
         )}
 
-        {/* 行動按鈕列 */}
-        <div className="flex flex-wrap items-center gap-3 pt-2">
-          <Link
-            href="/projects"
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-accent text-accent-foreground font-semibold text-sm hover:bg-accent-hover active:scale-[0.98] transition-all shadow-sm group"
-          >
-            <span>瀏覽專案成果</span>
-            <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-          </Link>
-          <Link
-            href="/writings"
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-border bg-surface text-foreground font-medium text-sm hover:bg-muted active:scale-[0.98] transition-all"
-          >
-            <Compass className="w-4 h-4 text-muted-foreground" />
-            <span>閱讀深度文章</span>
-          </Link>
-        </div>
+        {/* 行動按鈕列（由後台資料庫動態維護） */}
+        {heroButtons.length > 0 && (
+          <div className="flex flex-wrap items-center gap-3 pt-2">
+            {heroButtons.map((btn) => {
+              const isExternal =
+                btn.url.startsWith("http://") ||
+                btn.url.startsWith("https://") ||
+                btn.url.startsWith("mailto:");
+              const isPrimary = btn.variant === "primary";
+              const className = isPrimary
+                ? "inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-accent text-accent-foreground font-semibold text-sm hover:bg-accent-hover active:scale-[0.98] transition-all shadow-sm group"
+                : "inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-border bg-surface text-foreground font-medium text-sm hover:bg-muted active:scale-[0.98] transition-all group";
+
+              const content = (
+                <>
+                  {!isPrimary && (
+                    <Compass className="w-4 h-4 text-muted-foreground" />
+                  )}
+                  <span>{btn.label}</span>
+                  {isExternal ? (
+                    <ExternalLink className="w-3.5 h-3.5 opacity-80 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+                  ) : (
+                    isPrimary && (
+                      <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                    )
+                  )}
+                </>
+              );
+
+              if (isExternal) {
+                return (
+                  <a
+                    key={btn.id}
+                    href={btn.url}
+                    target={btn.url.startsWith("mailto:") ? undefined : "_blank"}
+                    rel={
+                      btn.url.startsWith("mailto:")
+                        ? undefined
+                        : "noopener noreferrer"
+                    }
+                    className={className}
+                  >
+                    {content}
+                  </a>
+                );
+              }
+
+              return (
+                <Link key={btn.id} href={btn.url || "/"} className={className}>
+                  {content}
+                </Link>
+              );
+            })}
+          </div>
+        )}
       </div>
     </section>
   );

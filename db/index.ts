@@ -15,6 +15,7 @@ import type {
   AiToolItem,
   SystemSettingItem,
   SocialLinkItem,
+  HeroButtonItem,
 } from "./schema";
 
 // 判斷是否有設定 Postgres 資料庫連線（優先讀取 DATABASE_URL，並相容小寫及 Railway 常見變數名）
@@ -1521,6 +1522,55 @@ export const dataService = {
       "profile_social_links",
       JSON.stringify(cleaned),
       "關於我頁面之聯絡與社群連結清單"
+    );
+    return cleaned;
+  },
+
+  // ================= 11. 首頁行動按鈕 (存放於 kc_system_settings) =================
+  async getHeroButtons(): Promise<HeroButtonItem[]> {
+    const setting = await this.getSystemSetting("hero_cta_buttons");
+    if (setting?.value) {
+      try {
+        const parsed = JSON.parse(setting.value);
+        if (Array.isArray(parsed)) {
+          return parsed;
+        }
+      } catch (err) {
+        console.warn("解析首頁按鈕 JSON 失敗:", err);
+      }
+    }
+
+    // 尚未設定時提供預設兩顆按鈕
+    return [
+      {
+        id: "hero-btn-projects",
+        label: "瀏覽專案成果",
+        url: "/projects",
+        variant: "primary",
+      },
+      {
+        id: "hero-btn-writings",
+        label: "閱讀深度文章",
+        url: "/writings",
+        variant: "secondary",
+      },
+    ];
+  },
+
+  async saveHeroButtons(buttons: HeroButtonItem[]): Promise<HeroButtonItem[]> {
+    const cleaned: HeroButtonItem[] = buttons
+      .filter((item) => item && (item.label?.trim() || item.url?.trim()))
+      .map((item, idx) => ({
+        id: item.id || `hero-btn-${Date.now()}-${idx}`,
+        label: String(item.label || "前往查看").trim(),
+        url: String(item.url || "/").trim(),
+        variant: item.variant === "secondary" ? "secondary" : "primary",
+      }));
+
+    await this.setSystemSetting(
+      "hero_cta_buttons",
+      JSON.stringify(cleaned),
+      "首頁 Hero 區塊行動按鈕設定"
     );
     return cleaned;
   },
