@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { Mail, MapPin, Briefcase, GraduationCap, CheckCircle2, Sparkles } from "lucide-react";
-import { Github, Twitter, Linkedin } from "@/components/shared/Icons";
+import { MapPin, Briefcase, GraduationCap, CheckCircle2 } from "lucide-react";
+import { SocialIcon } from "@/components/shared/Icons";
 import { NewsletterBox } from "@/components/shared/NewsletterBox";
 import { dataService } from "@/db";
 
@@ -27,9 +27,12 @@ const SKILL_GROUPS = [
 export const dynamic = "force-dynamic";
 
 export default async function AboutPage() {
-  // 從資料庫存取個人個人檔案與履歷經歷
-  const profile = await dataService.getProfile();
-  const experiences = await dataService.getExperiences();
+  // 從資料庫存取個人檔案、社群連結與履歷經歷
+  const [profile, experiences, socialLinks] = await Promise.all([
+    dataService.getProfile(),
+    dataService.getExperiences(),
+    dataService.getSocialLinks(),
+  ]);
 
   return (
     <div className="space-y-12 max-w-4xl mx-auto">
@@ -57,34 +60,26 @@ export default async function AboutPage() {
               </p>
             )}
 
-            {/* 社交連結 */}
-            <div className="flex items-center justify-center md:justify-start gap-3 pt-3">
-              <a
-                href={`mailto:${profile.email}`}
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg border border-border bg-surface text-xs font-semibold text-foreground hover:border-accent transition-colors shadow-xs"
-              >
-                <Mail className="w-3.5 h-3.5 text-accent" />
-                <span>寄信聯絡</span>
-              </a>
-              <a
-                href="https://github.com"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="p-2 rounded-lg border border-border bg-surface text-muted-foreground hover:text-foreground transition-colors"
-                aria-label="GitHub"
-              >
-                <Github className="w-4 h-4" />
-              </a>
-              <a
-                href="https://linkedin.com"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="p-2 rounded-lg border border-border bg-surface text-muted-foreground hover:text-foreground transition-colors"
-                aria-label="LinkedIn"
-              >
-                <Linkedin className="w-4 h-4" />
-              </a>
-            </div>
+            {/* 聯絡與社群連結（由後台資料庫動態維護） */}
+            {socialLinks.length > 0 && (
+              <div className="flex flex-wrap items-center justify-center md:justify-start gap-2.5 pt-3">
+                {socialLinks.map((link) => {
+                  const isExternal = !link.url.startsWith("mailto:");
+                  return (
+                    <a
+                      key={link.id}
+                      href={link.url || "#"}
+                      target={isExternal ? "_blank" : undefined}
+                      rel={isExternal ? "noopener noreferrer" : undefined}
+                      className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg border border-border bg-surface text-xs font-semibold text-foreground hover:border-accent hover:text-accent transition-colors shadow-xs"
+                    >
+                      <SocialIcon type={link.icon} className="w-3.5 h-3.5 text-accent" />
+                      <span>{link.label}</span>
+                    </a>
+                  );
+                })}
+              </div>
+            )}
           </div>
 
           {/* 右側：個人形象照卡片 */}
@@ -178,31 +173,25 @@ export default async function AboutPage() {
           目前開放技術顧問諮詢、大型專案架構重構規劃、或是單純的交流分享。歡迎透過下列管道與我取得聯繫：
         </p>
         <div className="flex flex-wrap gap-3 pt-2">
-          <a
-            href={`mailto:${profile.email}`}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-accent text-accent-foreground text-xs font-semibold hover:bg-accent-hover transition-colors shadow-xs"
-          >
-            <Mail className="w-4 h-4" />
-            <span>寄信至 {profile.email}</span>
-          </a>
-          <a
-            href="https://github.com"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-border text-xs font-semibold hover:bg-muted transition-colors"
-          >
-            <Github className="w-4 h-4" />
-            <span>GitHub</span>
-          </a>
-          <a
-            href="https://linkedin.com"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-border text-xs font-semibold hover:bg-muted transition-colors"
-          >
-            <Linkedin className="w-4 h-4" />
-            <span>LinkedIn</span>
-          </a>
+          {socialLinks.map((link, idx) => {
+            const isExternal = !link.url.startsWith("mailto:");
+            return (
+              <a
+                key={link.id}
+                href={link.url || "#"}
+                target={isExternal ? "_blank" : undefined}
+                rel={isExternal ? "noopener noreferrer" : undefined}
+                className={
+                  idx === 0
+                    ? "inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-accent text-accent-foreground text-xs font-semibold hover:bg-accent-hover transition-colors shadow-xs"
+                    : "inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-border text-xs font-semibold hover:bg-muted transition-colors"
+                }
+              >
+                <SocialIcon type={link.icon} className="w-4 h-4" />
+                <span>{link.label}</span>
+              </a>
+            );
+          })}
         </div>
       </section>
 

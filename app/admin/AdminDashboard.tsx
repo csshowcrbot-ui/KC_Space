@@ -31,6 +31,7 @@ import type {
   SiteProfileItem,
   ExperienceItem,
   AiToolItem,
+  SocialLinkIconType,
 } from "@/db/schema";
 
 interface ImageUploaderProps {
@@ -1430,6 +1431,139 @@ export function AdminDashboard() {
                   className="w-full px-3 py-2 rounded-xl border border-border bg-background text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-accent"
                 />
               </div>
+            </div>
+
+            {/* 聯絡與社群連結維護 */}
+            <div className="p-4 rounded-xl bg-muted/30 border border-border space-y-3">
+              <div className="flex items-center justify-between">
+                <div>
+                  <div className="text-xs font-bold text-foreground">🔗 聯絡與社群連結 (顯示於「關於我」)</div>
+                  <p className="text-[11px] text-muted-foreground mt-0.5">
+                    可自由增修寄信聯絡、LINE、Threads、GitHub、作品連結等項目。
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setProfile({
+                      ...profile,
+                      socialLinks: [
+                        ...(profile.socialLinks || []),
+                        {
+                          id: `link-${Date.now().toString(36)}`,
+                          label: "新連結",
+                          url: "https://",
+                          icon: "link",
+                        },
+                      ],
+                    })
+                  }
+                  className="text-xs text-accent font-semibold hover:underline flex-shrink-0"
+                >
+                  + 新增連結
+                </button>
+              </div>
+
+              {(profile.socialLinks || []).length === 0 ? (
+                <p className="text-xs text-muted-foreground text-center py-3">
+                  尚未設定任何聯絡或社群連結，點擊右上角「+ 新增連結」即可建立。
+                </p>
+              ) : (
+                <div className="space-y-2.5">
+                  {(profile.socialLinks || []).map((link, idx) => (
+                    <div
+                      key={link.id || idx}
+                      className="grid grid-cols-1 sm:grid-cols-[120px_140px_1fr_auto] gap-2 items-center p-2.5 rounded-xl bg-background border border-border"
+                    >
+                      <select
+                        value={link.icon}
+                        onChange={(e) => {
+                          const next = [...(profile.socialLinks || [])];
+                          next[idx] = {
+                            ...next[idx],
+                            icon: e.target.value as SocialLinkIconType,
+                          };
+                          setProfile({ ...profile, socialLinks: next });
+                        }}
+                        className="px-2.5 py-1.5 rounded-lg border border-border bg-surface text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-accent"
+                      >
+                        <option value="mail">信箱 (Mail)</option>
+                        <option value="line">LINE</option>
+                        <option value="threads">Threads</option>
+                        <option value="github">GitHub</option>
+                        <option value="linkedin">LinkedIn</option>
+                        <option value="twitter">Twitter / X</option>
+                        <option value="globe">作品網站</option>
+                        <option value="link">其他連結</option>
+                      </select>
+
+                      <input
+                        type="text"
+                        placeholder="顯示名稱 (如: LINE)"
+                        value={link.label}
+                        onChange={(e) => {
+                          const next = [...(profile.socialLinks || [])];
+                          next[idx] = { ...next[idx], label: e.target.value };
+                          setProfile({ ...profile, socialLinks: next });
+                        }}
+                        className="px-2.5 py-1.5 rounded-lg border border-border bg-surface text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-accent"
+                      />
+
+                      <input
+                        type="text"
+                        placeholder="網址 (https://... 或 mailto:...)"
+                        value={link.url}
+                        onChange={(e) => {
+                          const next = [...(profile.socialLinks || [])];
+                          next[idx] = { ...next[idx], url: e.target.value };
+                          setProfile({ ...profile, socialLinks: next });
+                        }}
+                        className="px-2.5 py-1.5 rounded-lg border border-border bg-surface text-xs font-mono text-foreground focus:outline-none focus:ring-1 focus:ring-accent"
+                      />
+
+                      <div className="flex items-center justify-end gap-1">
+                        <button
+                          type="button"
+                          disabled={idx === 0}
+                          onClick={() => {
+                            const next = [...(profile.socialLinks || [])];
+                            [next[idx - 1], next[idx]] = [next[idx], next[idx - 1]];
+                            setProfile({ ...profile, socialLinks: next });
+                          }}
+                          className="px-1.5 py-1 text-[11px] rounded border border-border text-muted-foreground hover:text-foreground disabled:opacity-30"
+                          title="上移"
+                        >
+                          ↑
+                        </button>
+                        <button
+                          type="button"
+                          disabled={idx === (profile.socialLinks || []).length - 1}
+                          onClick={() => {
+                            const next = [...(profile.socialLinks || [])];
+                            [next[idx + 1], next[idx]] = [next[idx], next[idx + 1]];
+                            setProfile({ ...profile, socialLinks: next });
+                          }}
+                          className="px-1.5 py-1 text-[11px] rounded border border-border text-muted-foreground hover:text-foreground disabled:opacity-30"
+                          title="下移"
+                        >
+                          ↓
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const next = (profile.socialLinks || []).filter((_, i) => i !== idx);
+                            setProfile({ ...profile, socialLinks: next });
+                          }}
+                          className="p-1.5 text-muted-foreground hover:text-rose-500 transition-colors"
+                          title="刪除此連結"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
 
             <div className="flex justify-end pt-2">

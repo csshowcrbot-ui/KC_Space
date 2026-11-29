@@ -14,6 +14,7 @@ import type {
   SiteProfileItem,
   AiToolItem,
   SystemSettingItem,
+  SocialLinkItem,
 } from "./schema";
 
 // 判斷是否有設定 Postgres 資料庫連線（優先讀取 DATABASE_URL，並相容小寫及 Railway 常見變數名）
@@ -1475,5 +1476,52 @@ export const dataService = {
     store.systemSettings[key] = item;
     writeLocalStore(store);
     return item;
+  },
+
+  // ================= 10. 社群與聯絡連結 (存放於 kc_system_settings) =================
+  async getSocialLinks(): Promise<SocialLinkItem[]> {
+    const setting = await this.getSystemSetting("profile_social_links");
+    if (setting?.value) {
+      try {
+        const parsed = JSON.parse(setting.value);
+        if (Array.isArray(parsed)) {
+          return parsed;
+        }
+      } catch (err) {
+        console.warn("解析社群連結 JSON 失敗:", err);
+      }
+    }
+
+    // 尚未設定時，若 profile 有 email 則自動提供一筆寄信聯絡預設
+    const profile = await this.getProfile();
+    if (profile.email?.trim()) {
+      return [
+        {
+          id: "link-mail-default",
+          label: "寄信聯絡",
+          url: `mailto:${profile.email.trim()}`,
+          icon: "mail",
+        },
+      ];
+    }
+    return [];
+  },
+
+  async saveSocialLinks(links: SocialLinkItem[]): Promise<SocialLinkItem[]> {
+    const cleaned: SocialLinkItem[] = links
+      .filter((item) => item && (item.label?.trim() || item.url?.trim()))
+      .map((item, idx) => ({
+        id: item.id || `link-${Date.now()}-${idx}`,
+        label: String(item.label || "連結").trim(),
+        url: String(item.url || "").trim(),
+        icon: item.icon || "link",
+      }));
+
+    await this.setSystemSetting(
+      "profile_social_links",
+      JSON.stringify(cleaned),
+      "關於我頁面之聯絡與社群連結清單"
+    );
+    return cleaned;
   },
 };

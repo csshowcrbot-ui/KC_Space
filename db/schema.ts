@@ -181,6 +181,23 @@ export type ExperienceItem = {
   order: number;
 };
 
+export type SocialLinkIconType =
+  | "mail"
+  | "line"
+  | "threads"
+  | "github"
+  | "linkedin"
+  | "twitter"
+  | "globe"
+  | "link";
+
+export type SocialLinkItem = {
+  id: string;
+  label: string;
+  url: string;
+  icon: SocialLinkIconType;
+};
+
 export type SiteProfileItem = {
   id: string;
   name: string;
@@ -192,6 +209,7 @@ export type SiteProfileItem = {
   nowStatus: string;
   nowUpdateSeason: string;
   updatedAt: string;
+  socialLinks?: SocialLinkItem[];
 };
 
 export type AiToolItem = {

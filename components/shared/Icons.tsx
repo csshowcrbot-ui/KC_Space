@@ -1,4 +1,6 @@
 import React from "react";
+import { Mail, Globe, Link2 } from "lucide-react";
+import type { SocialLinkIconType } from "@/db/schema";
 
 export function Github(props: React.SVGProps<SVGSVGElement>) {
   return (
@@ -57,3 +59,70 @@ export function Linkedin(props: React.SVGProps<SVGSVGElement>) {
   );
 }
 
+export function LineIcon(props: React.SVGProps<SVGSVGElement>) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      width="24"
+      height="24"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      fill="none"
+      {...props}
+    >
+      <path d="M21 11.5c0-4.42-4.03-8-9-8s-9 3.58-9 8c0 3.96 3.2 7.28 7.5 7.9.3.06.7.2.8.45.09.23.06.59.03.82l-.13.78c-.04.23-.18.9.79.49.97-.41 5.23-3.08 7.13-5.27C20.41 15.17 21 13.43 21 11.5z" />
+      <path d="M8 10v4h2" />
+      <path d="M12 10v4" />
+      <path d="M14.5 14v-4l2.5 4v-4" />
+    </svg>
+  );
+}
+
+export function ThreadsIcon(props: React.SVGProps<SVGSVGElement>) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      width="24"
+      height="24"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      fill="none"
+      {...props}
+    >
+      <circle cx="12" cy="12" r="4" />
+      <path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8" />
+    </svg>
+  );
+}
+
+export function SocialIcon({
+  type,
+  className = "w-4 h-4",
+}: {
+  type: SocialLinkIconType;
+  className?: string;
+}) {
+  switch (type) {
+    case "mail":
+      return <Mail className={className} />;
+    case "line":
+      return <LineIcon className={className} />;
+    case "threads":
+      return <ThreadsIcon className={className} />;
+    case "github":
+      return <Github className={className} />;
+    case "linkedin":
+      return <Linkedin className={className} />;
+    case "twitter":
+      return <Twitter className={className} />;
+    case "globe":
+      return <Globe className={className} />;
+    case "link":
+    default:
+      return <Link2 className={className} />;
+  }
+}
