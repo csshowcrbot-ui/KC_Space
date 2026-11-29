@@ -27,9 +27,9 @@ export async function Footer() {
           </div>
         </div>
 
-        {/* 社群與聯絡連結（由後台資料庫動態維護） */}
+        {/* 社群與聯絡連結（比照關於我之圖示＋文字按鈕樣式，由後台資料庫動態維護） */}
         {socialLinks.length > 0 && (
-          <div className="flex flex-wrap items-center justify-center gap-3 text-muted-foreground">
+          <div className="flex flex-wrap items-center justify-center gap-2.5">
             {socialLinks.map((link) => {
               const isExternal = !link.url.startsWith("mailto:");
               return (
@@ -38,11 +38,12 @@ export async function Footer() {
                   href={link.url || "#"}
                   target={isExternal ? "_blank" : undefined}
                   rel={isExternal ? "noopener noreferrer" : undefined}
-                  className="hover:text-foreground transition-colors p-1.5"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg border border-border bg-surface text-xs font-semibold text-foreground hover:border-accent hover:text-accent transition-colors shadow-xs"
                   aria-label={link.label}
                   title={link.label}
                 >
-                  <SocialIcon type={link.icon} className="w-4 h-4" />
+                  <SocialIcon type={link.icon} className="w-3.5 h-3.5 text-accent" />
+                  <span>{link.label}</span>
                 </a>
               );
             })}
