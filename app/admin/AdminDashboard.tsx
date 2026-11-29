@@ -122,14 +122,21 @@ function ImageUploader({
               <span className="text-[10px]">移除</span>
             </button>
           </div>
-          <div className="flex items-center gap-2">
-            <input
-              type="text"
-              value={value}
-              onChange={(e) => onChange(e.target.value || null)}
-              className="flex-1 px-3 py-1.5 rounded-lg border border-border bg-background text-xs font-mono text-muted-foreground focus:outline-none focus:ring-1 focus:ring-accent"
-              placeholder="圖片連結網址..."
-            />
+          <div className="flex flex-wrap items-center gap-2">
+            {value.startsWith("data:") ? (
+              <div className="flex-1 min-w-[200px] px-3 py-1.5 rounded-lg border border-emerald-500/30 bg-emerald-500/5 text-xs text-emerald-600 dark:text-emerald-400 font-medium flex items-center gap-1.5">
+                <CheckCircle2 className="w-3.5 h-3.5 flex-shrink-0" />
+                <span>已上傳本機圖片（儲存於資料庫）</span>
+              </div>
+            ) : (
+              <input
+                type="text"
+                value={value}
+                onChange={(e) => onChange(e.target.value || null)}
+                className="flex-1 min-w-[200px] px-3 py-1.5 rounded-lg border border-border bg-background text-xs font-mono text-muted-foreground focus:outline-none focus:ring-1 focus:ring-accent"
+                placeholder="圖片連結網址..."
+              />
+            )}
             <label className="px-3 py-1.5 rounded-lg bg-muted border border-border hover:bg-muted/80 text-foreground text-xs font-medium cursor-pointer transition-colors flex items-center gap-1 flex-shrink-0">
               <Upload className="w-3.5 h-3.5 text-accent" />
               <span>替換本機圖片</span>
@@ -1593,7 +1600,7 @@ export function AdminDashboard() {
 
       {/* ================= 頁籤 4：關於我與現況維護 ================= */}
       {activeTab === "profile" && profile && (
-        <div className="space-y-8 max-w-2xl">
+        <div className="space-y-8 w-full">
           {/* 基本檔案與 /now 看板表單 */}
           <form onSubmit={handleSaveProfile} className="p-6 rounded-2xl border border-border bg-surface space-y-4">
             <h3 className="text-lg font-bold text-foreground border-b border-border pb-2">
