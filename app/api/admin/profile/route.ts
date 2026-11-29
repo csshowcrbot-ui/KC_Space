@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { dataService } from "@/db";
 import { isAdminRequestAuthorized } from "@/lib/auth";
 
@@ -42,6 +43,8 @@ export async function POST(request: NextRequest) {
     const savedHeroButtons = Array.isArray(heroButtons)
       ? await dataService.saveHeroButtons(heroButtons)
       : await dataService.getHeroButtons();
+
+    revalidatePath("/", "layout");
 
     return NextResponse.json({
       data: {

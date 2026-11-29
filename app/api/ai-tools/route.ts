@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { dataService } from "@/db";
 import { isAdminRequestAuthorized } from "@/lib/auth";
 
@@ -28,6 +29,7 @@ export async function POST(request: NextRequest) {
       ...body,
       id: body.id || "tool-" + Date.now().toString(36),
     });
+    revalidatePath("/", "layout");
     return NextResponse.json({ data: saved }, { status: 201 });
   } catch (error) {
     return NextResponse.json({ error: "儲存 AI 工具至資料庫失敗" }, { status: 500 });

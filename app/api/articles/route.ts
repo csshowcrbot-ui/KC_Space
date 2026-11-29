@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { dataService } from "@/db";
 import { isAdminRequestAuthorized } from "@/lib/auth";
 
@@ -27,6 +28,7 @@ export async function POST(request: NextRequest) {
     }
 
     const saved = await dataService.saveArticle(body);
+    revalidatePath("/", "layout");
     return NextResponse.json({ data: saved }, { status: 201 });
   } catch (error) {
     return NextResponse.json({ error: "儲存文章至資料庫失敗" }, { status: 500 });

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { dataService } from "@/db";
 import { isAdminRequestAuthorized } from "@/lib/auth";
 
@@ -36,6 +37,7 @@ export async function PUT(
       ...body,
       id: params.id,
     });
+    revalidatePath("/", "layout");
     return NextResponse.json({ data: saved });
   } catch (error: any) {
     console.error("更新專案失敗:", error);
@@ -58,6 +60,7 @@ export async function DELETE(
     if (!success) {
       return NextResponse.json({ error: "找不到該專案以供刪除" }, { status: 404 });
     }
+    revalidatePath("/", "layout");
     return NextResponse.json({ success: true });
   } catch (error: any) {
     console.error("刪除專案失敗:", error);

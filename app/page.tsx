@@ -6,6 +6,7 @@ import { RecentWritings } from "@/components/home/RecentWritings";
 import { NewsletterBox } from "@/components/shared/NewsletterBox";
 
 export const dynamic = "force-dynamic";
+export const revalidate = 0;
 
 export default async function HomePage() {
   // 全面從資料庫中存取內容

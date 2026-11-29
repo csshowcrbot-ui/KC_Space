@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { dataService } from "@/db";
 import { isAdminRequestAuthorized } from "@/lib/auth";
 
@@ -31,6 +32,7 @@ export async function PUT(
       ...body,
       slug: params.slug,
     });
+    revalidatePath("/", "layout");
     return NextResponse.json({ data: saved });
   } catch (error) {
     return NextResponse.json({ error: "更新資料庫文章失敗" }, { status: 500 });
@@ -50,6 +52,7 @@ export async function DELETE(
     if (!deleted) {
       return NextResponse.json({ error: "找不到該文章以供刪除" }, { status: 404 });
     }
+    revalidatePath("/", "layout");
     return NextResponse.json({ success: true });
   } catch (error) {
     return NextResponse.json({ error: "從資料庫刪除文章失敗" }, { status: 500 });

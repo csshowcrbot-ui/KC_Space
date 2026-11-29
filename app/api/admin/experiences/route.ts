@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { dataService } from "@/db";
 import { isAdminRequestAuthorized } from "@/lib/auth";
 
@@ -23,6 +24,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "公司名稱與角色為必填" }, { status: 400 });
     }
     const saved = await dataService.saveExperience(body);
+    revalidatePath("/", "layout");
     return NextResponse.json({ data: saved });
   } catch (error) {
     return NextResponse.json({ error: "儲存工作經歷失敗" }, { status: 500 });
@@ -40,6 +42,7 @@ export async function DELETE(request: NextRequest) {
       return NextResponse.json({ error: "缺少經歷 ID" }, { status: 400 });
     }
     const success = await dataService.deleteExperience(id);
+    revalidatePath("/", "layout");
     return NextResponse.json({ success });
   } catch (error) {
     return NextResponse.json({ error: "刪除工作經歷失敗" }, { status: 500 });
