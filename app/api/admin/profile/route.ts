@@ -7,16 +7,18 @@ export const dynamic = "force-dynamic";
 
 export async function GET() {
   try {
-    const [profile, socialLinks, heroButtons] = await Promise.all([
+    const [profile, socialLinks, heroButtons, skillGroups] = await Promise.all([
       dataService.getProfile(),
       dataService.getSocialLinks(),
       dataService.getHeroButtons(),
+      dataService.getSkillGroups(),
     ]);
     return NextResponse.json({
       data: {
         ...profile,
         socialLinks,
         heroButtons,
+        skillGroups,
       },
     });
   } catch (error: any) {
@@ -34,7 +36,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "未授權的操作" }, { status: 401 });
     }
     const body = await request.json();
-    const { socialLinks, heroButtons, ...profileFields } = body;
+    const { socialLinks, heroButtons, skillGroups, ...profileFields } = body;
 
     const updatedProfile = await dataService.updateProfile(profileFields);
     const savedLinks = Array.isArray(socialLinks)
@@ -43,6 +45,9 @@ export async function POST(request: NextRequest) {
     const savedHeroButtons = Array.isArray(heroButtons)
       ? await dataService.saveHeroButtons(heroButtons)
       : await dataService.getHeroButtons();
+    const savedSkillGroups = Array.isArray(skillGroups)
+      ? await dataService.saveSkillGroups(skillGroups)
+      : await dataService.getSkillGroups();
 
     revalidatePath("/", "layout");
 
@@ -51,6 +56,7 @@ export async function POST(request: NextRequest) {
         ...updatedProfile,
         socialLinks: savedLinks,
         heroButtons: savedHeroButtons,
+        skillGroups: savedSkillGroups,
       },
     });
   } catch (error: any) {

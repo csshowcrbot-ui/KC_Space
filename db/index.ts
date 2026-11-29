@@ -16,6 +16,7 @@ import type {
   SystemSettingItem,
   SocialLinkItem,
   HeroButtonItem,
+  SkillGroupItem,
 } from "./schema";
 
 // 判斷是否有設定 Postgres 資料庫連線（優先讀取 DATABASE_URL，並相容小寫及 Railway 常見變數名）
@@ -1614,6 +1615,59 @@ export const dataService = {
       "hero_cta_buttons",
       JSON.stringify(cleaned),
       "首頁 Hero 區塊行動按鈕設定"
+    );
+    return cleaned;
+  },
+
+  // ================= 12. 技能與專長 (存放於 kc_system_settings) =================
+  async getSkillGroups(): Promise<SkillGroupItem[]> {
+    const setting = await this.getSystemSetting("profile_skill_groups");
+    if (setting?.value) {
+      try {
+        const parsed = JSON.parse(setting.value);
+        if (Array.isArray(parsed)) {
+          return parsed;
+        }
+      } catch (err) {
+        console.warn("解析技能與專長 JSON 失敗:", err);
+      }
+    }
+
+    // 尚未於後台設定過時，提供預設三組分類
+    return [
+      {
+        id: "skill-core",
+        category: "核心架構與語言",
+        skills: ["TypeScript", "React", "Next.js 14+ (App Router)", "Node.js", "Python", "Go"],
+      },
+      {
+        id: "skill-cloud",
+        category: "雲端與邊緣運算",
+        skills: ["Cloudflare Workers", "Vercel Edge", "PostgreSQL", "Supabase", "Redis", "Docker"],
+      },
+      {
+        id: "skill-product",
+        category: "產品與設計體驗",
+        skills: ["UI/UX 架構", "Tailwind CSS", "Figma", "設計系統 (Design Systems)", "Web 效能極限優化"],
+      },
+    ];
+  },
+
+  async saveSkillGroups(groups: SkillGroupItem[]): Promise<SkillGroupItem[]> {
+    const cleaned: SkillGroupItem[] = groups
+      .filter((g) => g && g.category?.trim())
+      .map((g, idx) => ({
+        id: g.id || `skill-${Date.now()}-${idx}`,
+        category: String(g.category).trim(),
+        skills: Array.isArray(g.skills)
+          ? g.skills.map((s) => String(s).trim()).filter(Boolean)
+          : [],
+      }));
+
+    await this.setSystemSetting(
+      "profile_skill_groups",
+      JSON.stringify(cleaned),
+      "關於我頁面之技能與專長分類清單"
     );
     return cleaned;
   },

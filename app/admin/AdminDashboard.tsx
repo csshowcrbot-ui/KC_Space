@@ -1941,6 +1941,123 @@ export function AdminDashboard() {
               )}
             </div>
 
+            {/* 技能與專長維護 */}
+            <div className="p-4 rounded-xl bg-muted/30 border border-border space-y-3">
+              <div className="flex items-center justify-between">
+                <div>
+                  <div className="text-xs font-bold text-foreground">🎓 技能與專長維護 (Tech & Skills)</div>
+                  <p className="text-[11px] text-muted-foreground mt-0.5">
+                    管理「關於我」頁面中的技能分類與細項，技能項目請以逗號（,）分隔。
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setProfile({
+                      ...profile,
+                      skillGroups: [
+                        ...(profile.skillGroups || []),
+                        {
+                          id: `skill-${Date.now().toString(36)}`,
+                          category: "新技能分類",
+                          skills: [],
+                        },
+                      ],
+                    })
+                  }
+                  className="text-xs text-accent font-semibold hover:underline flex-shrink-0"
+                >
+                  + 新增技能分類
+                </button>
+              </div>
+
+              {(profile.skillGroups || []).length === 0 ? (
+                <p className="text-xs text-muted-foreground text-center py-3">
+                  尚未設定任何技能分類，點擊右上角「+ 新增技能分類」即可建立。
+                </p>
+              ) : (
+                <div className="space-y-3">
+                  {(profile.skillGroups || []).map((group, idx) => (
+                    <div
+                      key={group.id || idx}
+                      className="p-3 rounded-xl bg-background border border-border space-y-2.5"
+                    >
+                      <div className="flex items-center gap-2">
+                        <input
+                          type="text"
+                          placeholder="分類名稱 (如: 核心架構與語言)"
+                          value={group.category}
+                          onChange={(e) => {
+                            const next = [...(profile.skillGroups || [])];
+                            next[idx] = { ...next[idx], category: e.target.value };
+                            setProfile({ ...profile, skillGroups: next });
+                          }}
+                          className="flex-1 px-3 py-1.5 rounded-lg border border-border bg-surface text-xs font-semibold text-foreground focus:outline-none focus:ring-1 focus:ring-accent"
+                        />
+                        <button
+                          type="button"
+                          disabled={idx === 0}
+                          onClick={() => {
+                            const next = [...(profile.skillGroups || [])];
+                            [next[idx - 1], next[idx]] = [next[idx], next[idx - 1]];
+                            setProfile({ ...profile, skillGroups: next });
+                          }}
+                          className="px-1.5 py-1 text-[11px] rounded border border-border text-muted-foreground hover:text-foreground disabled:opacity-30"
+                          title="上移"
+                        >
+                          ↑
+                        </button>
+                        <button
+                          type="button"
+                          disabled={idx === (profile.skillGroups || []).length - 1}
+                          onClick={() => {
+                            const next = [...(profile.skillGroups || [])];
+                            [next[idx + 1], next[idx]] = [next[idx], next[idx + 1]];
+                            setProfile({ ...profile, skillGroups: next });
+                          }}
+                          className="px-1.5 py-1 text-[11px] rounded border border-border text-muted-foreground hover:text-foreground disabled:opacity-30"
+                          title="下移"
+                        >
+                          ↓
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const next = (profile.skillGroups || []).filter(
+                              (_, i) => i !== idx
+                            );
+                            setProfile({ ...profile, skillGroups: next });
+                          }}
+                          className="p-1.5 text-muted-foreground hover:text-rose-500 transition-colors"
+                          title="刪除此分類"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+
+                      <textarea
+                        rows={2}
+                        placeholder="輸入技能項目，以逗號分隔（例如: C#, .NET, TypeScript, Next.js, PostgreSQL）"
+                        value={(group.skills || []).join(", ")}
+                        onChange={(e) => {
+                          const next = [...(profile.skillGroups || [])];
+                          next[idx] = {
+                            ...next[idx],
+                            skills: e.target.value
+                              .split(/[,，\n]/)
+                              .map((s) => s.trim())
+                              .filter(Boolean),
+                          };
+                          setProfile({ ...profile, skillGroups: next });
+                        }}
+                        className="w-full px-3 py-1.5 rounded-lg border border-border bg-surface text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-accent resize-none"
+                      />
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
             <div className="flex justify-end pt-2">
               <button
                 type="submit"

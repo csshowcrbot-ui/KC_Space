@@ -9,30 +9,16 @@ export const metadata = {
   description: "關於 KC 的工程背景、設計哲學、專業經歷與聯絡方式。",
 };
 
-const SKILL_GROUPS = [
-  {
-    category: "核心架構與語言",
-    skills: ["TypeScript", "React", "Next.js 14+ (App Router)", "Node.js", "Python", "Go"],
-  },
-  {
-    category: "雲端與邊緣運算",
-    skills: ["Cloudflare Workers", "Vercel Edge", "PostgreSQL", "Supabase", "Redis", "Docker"],
-  },
-  {
-    category: "產品與設計體驗",
-    skills: ["UI/UX 架構", "Tailwind CSS", "Figma", "設計系統 (Design Systems)", "Web 效能極限優化"],
-  },
-];
-
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
 export default async function AboutPage() {
-  // 從資料庫存取個人檔案、社群連結與履歷經歷
-  const [profile, experiences, socialLinks] = await Promise.all([
+  // 從資料庫存取個人檔案、社群連結、技能與專長、履歷經歷
+  const [profile, experiences, socialLinks, skillGroups] = await Promise.all([
     dataService.getProfile(),
     dataService.getExperiences(),
     dataService.getSocialLinks(),
+    dataService.getSkillGroups(),
   ]);
 
   return (
@@ -136,36 +122,38 @@ export default async function AboutPage() {
         </div>
       </section>
 
-      {/* 技能矩陣 */}
-      <section className="space-y-6">
-        <div className="flex items-center gap-2">
-          <GraduationCap className="w-5 h-5 text-accent" />
-          <h2 className="text-xl font-bold text-foreground">技能與專長 (Tech & Skills)</h2>
-        </div>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          {SKILL_GROUPS.map((group, idx) => (
-            <div
-              key={idx}
-              className="p-5 rounded-2xl border border-border bg-surface space-y-3"
-            >
-              <h4 className="text-xs font-bold text-foreground tracking-wide border-b border-border pb-2">
-                {group.category}
-              </h4>
-              <ul className="space-y-1.5">
-                {group.skills.map((skill) => (
-                  <li
-                    key={skill}
-                    className="text-xs text-muted-foreground flex items-center gap-1.5"
-                  >
-                    <CheckCircle2 className="w-3.5 h-3.5 text-accent flex-shrink-0" />
-                    <span>{skill}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </div>
-      </section>
+      {/* 技能矩陣 (從資料庫動態載入) */}
+      {skillGroups.length > 0 && (
+        <section className="space-y-6">
+          <div className="flex items-center gap-2">
+            <GraduationCap className="w-5 h-5 text-accent" />
+            <h2 className="text-xl font-bold text-foreground">技能與專長 (Tech & Skills)</h2>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            {skillGroups.map((group) => (
+              <div
+                key={group.id}
+                className="p-5 rounded-2xl border border-border bg-surface space-y-3"
+              >
+                <h4 className="text-xs font-bold text-foreground tracking-wide border-b border-border pb-2">
+                  {group.category}
+                </h4>
+                <ul className="space-y-1.5">
+                  {group.skills.map((skill, sIdx) => (
+                    <li
+                      key={`${group.id}-${sIdx}`}
+                      className="text-xs text-muted-foreground flex items-center gap-1.5"
+                    >
+                      <CheckCircle2 className="w-3.5 h-3.5 text-accent flex-shrink-0" />
+                      <span>{skill}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* 聯絡我 / 預約談話 (Contact CTA) */}
       <section id="contact" className="space-y-4 p-8 rounded-2xl border border-border bg-surface shadow-xs scroll-mt-24">

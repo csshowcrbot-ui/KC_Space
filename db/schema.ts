@@ -206,6 +206,12 @@ export type HeroButtonItem = {
   variant: "primary" | "secondary";
 };
 
+export type SkillGroupItem = {
+  id: string;
+  category: string;
+  skills: string[];
+};
+
 export type SiteProfileItem = {
   id: string;
   name: string;
@@ -219,6 +225,7 @@ export type SiteProfileItem = {
   updatedAt: string;
   socialLinks?: SocialLinkItem[];
   heroButtons?: HeroButtonItem[];
+  skillGroups?: SkillGroupItem[];
 };
 
 export type AiToolItem = {
