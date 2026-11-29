@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { dataService } from "@/db";
 import { isAdminRequestAuthorized } from "@/lib/auth";
 
+export const dynamic = "force-dynamic";
+
 export async function GET(
   request: NextRequest,
   { params }: { params: { id: string } }
@@ -12,8 +14,12 @@ export async function GET(
       return NextResponse.json({ error: "找不到該專案" }, { status: 404 });
     }
     return NextResponse.json({ data: project });
-  } catch (error) {
-    return NextResponse.json({ error: "取得專案失敗" }, { status: 500 });
+  } catch (error: any) {
+    console.error("取得專案失敗:", error);
+    return NextResponse.json(
+      { error: error?.message || "取得專案失敗" },
+      { status: 500 }
+    );
   }
 }
 
@@ -31,8 +37,12 @@ export async function PUT(
       id: params.id,
     });
     return NextResponse.json({ data: saved });
-  } catch (error) {
-    return NextResponse.json({ error: "更新專案失敗" }, { status: 500 });
+  } catch (error: any) {
+    console.error("更新專案失敗:", error);
+    return NextResponse.json(
+      { error: error?.message || "更新專案失敗" },
+      { status: 500 }
+    );
   }
 }
 
@@ -49,8 +59,11 @@ export async function DELETE(
       return NextResponse.json({ error: "找不到該專案以供刪除" }, { status: 404 });
     }
     return NextResponse.json({ success: true });
-  } catch (error) {
-    return NextResponse.json({ error: "刪除專案失敗" }, { status: 500 });
+  } catch (error: any) {
+    console.error("刪除專案失敗:", error);
+    return NextResponse.json(
+      { error: error?.message || "刪除專案失敗" },
+      { status: 500 }
+    );
   }
 }
-

@@ -211,6 +211,215 @@ function ImageUploader({
   );
 }
 
+interface MultiImageUploaderProps {
+  label: string;
+  values: string[];
+  onChange: (urls: string[]) => void;
+  helpText?: string;
+}
+
+function MultiImageUploader({
+  label,
+  values,
+  onChange,
+  helpText,
+}: MultiImageUploaderProps) {
+  const [isUploading, setIsUploading] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [urlInput, setUrlInput] = useState("");
+  const [isDragging, setIsDragging] = useState(false);
+
+  const handleUploadFiles = async (files: FileList | File[]) => {
+    const fileArray = Array.from(files);
+    if (fileArray.length === 0) return;
+
+    setErrorMsg(null);
+    setIsUploading(true);
+    const uploadedUrls: string[] = [];
+
+    try {
+      for (const file of fileArray) {
+        const formData = new FormData();
+        formData.append("file", file);
+
+        const res = await fetch("/api/upload", {
+          method: "POST",
+          body: formData,
+        });
+
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.error || `圖片「${file.name}」上傳失敗`);
+        }
+        uploadedUrls.push(data.url);
+      }
+
+      if (uploadedUrls.length > 0) {
+        onChange([...values, ...uploadedUrls]);
+      }
+    } catch (err: any) {
+      setErrorMsg(err.message || "上傳發生錯誤");
+    } finally {
+      setIsUploading(false);
+    }
+  };
+
+  const handleAddUrl = () => {
+    const trimmed = urlInput.trim();
+    if (!trimmed) return;
+    onChange([...values, trimmed]);
+    setUrlInput("");
+  };
+
+  return (
+    <div className="space-y-3">
+      <div className="flex items-center justify-between">
+        <label className="block text-xs font-semibold text-foreground">
+          {label} ({values.length} 張)
+        </label>
+        <span className="text-[11px] text-muted-foreground">
+          第 1 張將自動作為封面主圖
+        </span>
+      </div>
+
+      {/* 已上傳圖片縮圖清單 */}
+      {values.length > 0 && (
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+          {values.map((url, idx) => (
+            <div
+              key={`${idx}-${url.slice(-16)}`}
+              className="relative aspect-video rounded-xl overflow-hidden border border-border bg-muted group"
+            >
+              <img
+                src={url}
+                alt={`圖片 ${idx + 1}`}
+                className="w-full h-full object-cover"
+              />
+              {idx === 0 && (
+                <span className="absolute top-1.5 left-1.5 px-2 py-0.5 rounded-md bg-accent text-accent-foreground text-[10px] font-bold shadow">
+                  封面主圖
+                </span>
+              )}
+              <div className="absolute bottom-1.5 right-1.5 flex items-center gap-1 opacity-90 group-hover:opacity-100">
+                {idx > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const next = [...values];
+                      [next[idx - 1], next[idx]] = [next[idx], next[idx - 1]];
+                      onChange(next);
+                    }}
+                    className="px-1.5 py-0.5 rounded bg-black/70 text-white text-[10px] hover:bg-black"
+                    title="往前移"
+                  >
+                    ←
+                  </button>
+                )}
+                {idx < values.length - 1 && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const next = [...values];
+                      [next[idx + 1], next[idx]] = [next[idx], next[idx + 1]];
+                      onChange(next);
+                    }}
+                    className="px-1.5 py-0.5 rounded bg-black/70 text-white text-[10px] hover:bg-black"
+                    title="往後移"
+                  >
+                    →
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => onChange(values.filter((_, i) => i !== idx))}
+                  className="p-1 rounded bg-rose-500/90 text-white hover:bg-rose-600"
+                  title="移除圖片"
+                >
+                  <Trash2 className="w-3 h-3" />
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* 多圖上傳區 */}
+      <div
+        onDragOver={(e) => {
+          e.preventDefault();
+          setIsDragging(true);
+        }}
+        onDragLeave={() => setIsDragging(false)}
+        onDrop={(e) => {
+          e.preventDefault();
+          setIsDragging(false);
+          if (e.dataTransfer.files?.length) {
+            handleUploadFiles(e.dataTransfer.files);
+          }
+        }}
+        className={`relative border-2 border-dashed rounded-xl p-4 text-center transition-colors ${
+          isDragging
+            ? "border-accent bg-accent/10"
+            : "border-border/80 hover:border-accent/50 bg-background/50"
+        }`}
+      >
+        {isUploading ? (
+          <div className="flex items-center justify-center gap-2 text-accent text-xs font-medium py-2">
+            <Loader2 className="w-4 h-4 animate-spin" />
+            <span>正在上傳圖片中，請稍候...</span>
+          </div>
+        ) : (
+          <div className="space-y-2">
+            <label className="px-3.5 py-1.5 rounded-lg bg-accent text-accent-foreground text-xs font-semibold cursor-pointer hover:bg-accent-hover transition-colors shadow-xs inline-flex items-center gap-1.5">
+              <Upload className="w-3.5 h-3.5" />
+              <span>選擇多張圖片上傳 (可一次選取多檔)</span>
+              <input
+                type="file"
+                accept="image/*"
+                multiple
+                className="hidden"
+                onChange={(e) => {
+                  if (e.target.files?.length) {
+                    handleUploadFiles(e.target.files);
+                  }
+                  e.target.value = "";
+                }}
+              />
+            </label>
+            <p className="text-[11px] text-muted-foreground">
+              支援拖曳或一次選取多張 PNG, JPG, WebP, GIF, SVG（單張上限 3MB）
+            </p>
+          </div>
+        )}
+
+        <div className="flex gap-2 mt-3 pt-3 border-t border-border/40">
+          <input
+            type="text"
+            placeholder="或貼上圖片網址 (URL) 後點擊加入..."
+            value={urlInput}
+            onChange={(e) => setUrlInput(e.target.value)}
+            className="flex-1 px-3 py-1.5 rounded-lg border border-border bg-background text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-accent"
+          />
+          <button
+            type="button"
+            onClick={handleAddUrl}
+            className="px-3 py-1.5 rounded-lg border border-border bg-surface text-xs font-semibold text-foreground hover:bg-muted transition-colors"
+          >
+            加入網址
+          </button>
+        </div>
+      </div>
+
+      {errorMsg && (
+        <p className="text-xs text-rose-500 font-medium">{errorMsg}</p>
+      )}
+      {helpText && (
+        <p className="text-[11px] text-muted-foreground">{helpText}</p>
+      )}
+    </div>
+  );
+}
+
 export function AdminDashboard() {
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false);
   const [adminKey, setAdminKey] = useState<string>("");
@@ -399,21 +608,37 @@ export function AdminDashboard() {
     }
 
     try {
+      const payload = {
+        ...editingProject,
+        galleryImages:
+          Array.isArray(editingProject.galleryImages) &&
+          editingProject.galleryImages.length > 0
+            ? editingProject.galleryImages
+            : editingProject.coverImage
+            ? [editingProject.coverImage]
+            : [],
+        coverImage:
+          (Array.isArray(editingProject.galleryImages) &&
+            editingProject.galleryImages[0]) ||
+          editingProject.coverImage ||
+          null,
+      };
       const res = await fetch(`/api/projects/${editingProject.id}`, {
         method: "PUT",
         headers: {
           "Content-Type": "application/json",
           Authorization: `Bearer ${adminKey}`,
         },
-        body: JSON.stringify(editingProject),
+        body: JSON.stringify(payload),
       });
+      const data = await res.json().catch(() => ({}));
 
       if (res.ok) {
         showToast("專案成果已成功更新至資料庫！");
         setEditingProject(null);
         loadAllData();
       } else {
-        showToast("儲存專案失敗", "error");
+        showToast(`[${res.status}] ${data.error || "儲存專案失敗"}`, "error");
       }
     } catch {
       showToast("網路連線錯誤", "error");
@@ -1223,17 +1448,40 @@ export function AdminDashboard() {
                     </div>
                   </div>
 
-                  <ImageUploader
-                    label="專案封面圖片 (Cover Image)"
-                    value={editingProject.coverImage}
-                    onChange={(url) =>
+                  <MultiImageUploader
+                    label="專案展示圖片集 (支援多張圖片)"
+                    values={
+                      Array.isArray(editingProject.galleryImages) &&
+                      editingProject.galleryImages.length > 0
+                        ? editingProject.galleryImages
+                        : editingProject.coverImage
+                        ? [editingProject.coverImage]
+                        : []
+                    }
+                    onChange={(urls) =>
                       setEditingProject({
                         ...editingProject,
-                        coverImage: url,
+                        galleryImages: urls,
+                        coverImage: urls[0] || null,
                       })
                     }
-                    helpText="支援上傳本地圖片或輸入外連網址；留空將自動套用質感科技橫幅。"
+                    helpText="第 1 張圖片將作為列表封面，點開專案詳情時可左右切換瀏覽所有圖片。"
                   />
+
+                  <label className="flex items-center gap-2 text-xs font-semibold text-foreground cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={Boolean(editingProject.featured)}
+                      onChange={(e) =>
+                        setEditingProject({
+                          ...editingProject,
+                          featured: e.target.checked,
+                        })
+                      }
+                      className="rounded border-border text-accent focus:ring-accent"
+                    />
+                    <span>設為首頁「精選專案成果」顯示</span>
+                  </label>
 
                   <div>
                     <label className="block text-xs font-semibold text-foreground mb-1">

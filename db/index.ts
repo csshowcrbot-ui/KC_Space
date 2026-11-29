@@ -582,6 +582,19 @@ export const dataService = {
   },
 
   // ================= 2. 專案 (kc_projects) =================
+  async getProjectGallery(projectId: string, fallbackCover?: string | null): Promise<string[]> {
+    const setting = await this.getSystemSetting(`project_gallery_${projectId}`);
+    if (setting?.value) {
+      try {
+        const parsed = JSON.parse(setting.value);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          return parsed.filter((u): u is string => typeof u === "string" && u.trim().length > 0);
+        }
+      } catch {}
+    }
+    return fallbackCover ? [fallbackCover] : [];
+  },
+
   async getProjects(): Promise<ProjectItem[]> {
     if (db) {
       const rows = await db
@@ -589,26 +602,45 @@ export const dataService = {
         .from(schema.projects)
         .orderBy(desc(schema.projects.createdAt));
 
-      return rows.map((r) => ({
-        id: r.id,
-        title: r.title,
-        description: r.description,
-        period: r.period,
-        role: r.role,
-        featured: r.featured,
-        coverImage: r.coverImage,
-        metrics: Array.isArray(r.metrics) ? r.metrics : [],
-        technologies: r.technologies || [],
-        externalUrl: r.externalUrl,
-        githubUrl: r.githubUrl,
-        createdAt: r.createdAt.toISOString(),
-        updatedAt: r.updatedAt.toISOString(),
-      }));
+      return Promise.all(
+        rows.map(async (r) => {
+          const galleryImages = await this.getProjectGallery(r.id, r.coverImage);
+          return {
+            id: r.id,
+            title: r.title,
+            description: r.description,
+            period: r.period,
+            role: r.role,
+            featured: r.featured,
+            coverImage: galleryImages[0] || r.coverImage,
+            galleryImages,
+            metrics: Array.isArray(r.metrics) ? r.metrics : [],
+            technologies: r.technologies || [],
+            externalUrl: r.externalUrl,
+            githubUrl: r.githubUrl,
+            createdAt: r.createdAt.toISOString(),
+            updatedAt: r.updatedAt.toISOString(),
+          };
+        })
+      );
     }
 
     const store = readLocalStore();
     return store.projects
       .slice()
+      .map((p) => {
+        const galleryImages =
+          Array.isArray(p.galleryImages) && p.galleryImages.length > 0
+            ? p.galleryImages
+            : p.coverImage
+            ? [p.coverImage]
+            : [];
+        return {
+          ...p,
+          coverImage: galleryImages[0] || p.coverImage || null,
+          galleryImages,
+        };
+      })
       .sort(
         (a, b) =>
           new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
@@ -624,6 +656,7 @@ export const dataService = {
         .limit(1);
       if (rows.length === 0) return null;
       const r = rows[0];
+      const galleryImages = await this.getProjectGallery(r.id, r.coverImage);
       return {
         id: r.id,
         title: r.title,
@@ -631,7 +664,8 @@ export const dataService = {
         period: r.period,
         role: r.role,
         featured: r.featured,
-        coverImage: r.coverImage,
+        coverImage: galleryImages[0] || r.coverImage,
+        galleryImages,
         metrics: Array.isArray(r.metrics) ? r.metrics : [],
         technologies: r.technologies || [],
         externalUrl: r.externalUrl,
@@ -649,41 +683,46 @@ export const dataService = {
     input: Partial<ProjectItem> & { id: string; title: string }
   ): Promise<ProjectItem> {
     const now = new Date();
+    const cleanedGallery = Array.isArray(input.galleryImages)
+      ? input.galleryImages.filter((u) => typeof u === "string" && u.trim().length > 0)
+      : input.coverImage
+      ? [input.coverImage]
+      : [];
+    const primaryCover = cleanedGallery[0] || input.coverImage || null;
+
     if (db) {
+      const updateFields = {
+        title: String(input.title),
+        description: String(input.description ?? ""),
+        period: String(input.period || "2026"),
+        role: String(input.role || "Developer"),
+        featured: Boolean(input.featured),
+        coverImage: primaryCover,
+        metrics: Array.isArray(input.metrics) ? input.metrics : [],
+        technologies: Array.isArray(input.technologies) ? input.technologies : [],
+        externalUrl: input.externalUrl || null,
+        githubUrl: input.githubUrl || null,
+        updatedAt: now,
+      };
       const rows = await db
         .insert(schema.projects)
         .values({
           id: input.id,
-          title: input.title,
-          description: input.description || "",
-          period: input.period || "2026",
-          role: input.role || "Developer",
-          featured: Boolean(input.featured),
-          coverImage: input.coverImage || null,
-          metrics: input.metrics || [],
-          technologies: input.technologies || [],
-          externalUrl: input.externalUrl || null,
-          githubUrl: input.githubUrl || null,
+          ...updateFields,
           createdAt: input.createdAt ? new Date(input.createdAt) : now,
-          updatedAt: now,
         })
         .onConflictDoUpdate({
           target: schema.projects.id,
-          set: {
-            title: input.title,
-            description: input.description ?? "",
-            period: input.period || "2026",
-            role: input.role || "Developer",
-            featured: Boolean(input.featured),
-            coverImage: input.coverImage ?? null,
-            metrics: input.metrics || [],
-            technologies: input.technologies || [],
-            externalUrl: input.externalUrl ?? null,
-            githubUrl: input.githubUrl ?? null,
-            updatedAt: now,
-          },
+          set: updateFields,
         })
         .returning();
+
+      // 將多圖陣列存於 kc_system_settings（零改表風險）
+      await this.setSystemSetting(
+        `project_gallery_${input.id}`,
+        JSON.stringify(cleanedGallery),
+        `專案 ${input.id} 之多張展示圖片清單`
+      );
 
       const r = rows[0];
       return {
@@ -693,7 +732,8 @@ export const dataService = {
         period: r.period,
         role: r.role,
         featured: r.featured,
-        coverImage: r.coverImage,
+        coverImage: primaryCover,
+        galleryImages: cleanedGallery,
         metrics: Array.isArray(r.metrics) ? r.metrics : [],
         technologies: r.technologies || [],
         externalUrl: r.externalUrl,
@@ -712,6 +752,8 @@ export const dataService = {
       saved = {
         ...store.projects[existingIndex],
         ...input,
+        coverImage: primaryCover,
+        galleryImages: cleanedGallery,
         updatedAt: nowIso,
       };
       store.projects[existingIndex] = saved;
@@ -723,7 +765,8 @@ export const dataService = {
         period: input.period || "2026",
         role: input.role || "Developer",
         featured: Boolean(input.featured),
-        coverImage: input.coverImage || null,
+        coverImage: primaryCover,
+        galleryImages: cleanedGallery,
         metrics: input.metrics || [],
         technologies: input.technologies || [],
         externalUrl: input.externalUrl || null,

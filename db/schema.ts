@@ -139,6 +139,7 @@ export type ProjectItem = {
   role: string;
   featured: boolean;
   coverImage?: string | null;
+  galleryImages?: string[];
   metrics: ProjectMetric[];
   technologies: string[];
   externalUrl?: string | null;
